@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard — MediNear</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 70px);
+    }
+
+    @media (max-width: 900px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-dim);
+      padding: 28px 16px;
+      position: sticky;
+      top: 70px;
+      height: calc(100vh - 70px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 12px 6px;
+      margin-top: 8px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sidebar-item.active { background: var(--primary-glass); color: var(--primary); border: 1px solid var(--border); }
+
+    .sidebar-item .icon { font-size: 1.05rem; width: 20px; text-align: center; }
+
+    .sidebar-badge {
+      margin-left: auto;
+      padding: 2px 8px;
+      background: var(--primary);
+      color: var(--text-inverse);
+      border-radius: var(--radius-full);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    /* ── Main Content ── */
+    .main-content { padding: 32px; overflow: auto; }
+
+    /* ── Store Cards ── */
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .store-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .store-card:hover { border-color: var(--border); box-shadow: var(--shadow-md); }
+    .store-card.selected { border-color: var(--primary); background: var(--primary-glass); }
+
+    .store-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .store-icon {
+      width: 46px; height: 46px;
+      background: linear-gradient(135deg, var(--primary-glass), rgba(0,229,176,0.15));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .store-name { font-family: 'Clash Display', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+    .store-meta { font-size: 0.82rem; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+
+    .store-actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-dim); }
+
+    /* ── Add Store Modal form ── */
+    .modal-form { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── Inventory Panel ── */
+    .inv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .inv-search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .qty-input {
+      width: 60px;
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 4px 6px;
+      font-size: 0.88rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+    }
+
+    .qty-input:focus { border-color: var(--primary); }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <a href="../index.html" class="nav-logo" style="text-decoration:none">
+      <div class="nav-logo-icon">M</div>
+      <span class="nav-logo-text">Medi<span>Near</span></span>
+    </a>
+
+    <div style="display:flex;align-items:center;gap:6px">
+      <span style="font-size:0.78rem;color:var(--text-muted);padding:4px 10px;background:rgba(61,216,245,0.08);border:1px solid rgba(61,216,245,0.15);border-radius:var(--radius-full);font-weight:600">🏪 Owner</span>
+    </div>
+
+    <div class="nav-user" id="navUserBtn" style="cursor:pointer">
+      <div class="nav-avatar" id="navAvatar">O</div>
+      <span id="navUserName" style="font-size:0.875rem;font-weight:600">Owner</span>
+      <svg width="12" height="12" viewBox="0 0 12 8" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M1 1l5 5 5-5"/></svg>
+    </div>
+  </nav>
+
+  <!-- User Dropdown -->
+  <div id="userDropdown" class="hidden" style="position:fixed;top:78px;right:24px;z-index:200;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:8px;min-width:210px">
+    <div style="padding:12px 14px 10px;border-bottom:1px solid var(--border-dim);margin-bottom:6px">
+      <p style="font-weight:600;font-size:0.9rem" id="dropUserName">Owner</p>
+      <p style="font-size:0.78rem;color:var(--text-muted)" id="dropUserEmail"></p>
+      <span class="badge badge-accent mt-1">Store Owner</span>
+    </div>
+    <button onclick="handleLogout()" class="btn btn-ghost btn-sm btn-full" style="justify-content:flex-start;border-radius:var(--radius-md)">🚪 Sign Out</button>
+  </div>
+
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section-label">Management</div>
+      <button class="sidebar-item active" id="navStores" onclick="showSection('stores')">
+        <span class="icon">🏪</span> My Stores
+        <span class="sidebar-badge" id="storeBadge">0</span>
+      </button>
+      <button class="sidebar-item" id="navInventory" onclick="showSection('inventory')">
+        <span class="icon">📦</span> Inventory
+      </button>
+
+      <div class="sidebar-section-label" style="margin-top:auto">Account</div>
+      <button class="sidebar-item" onclick="handleLogout()">
+        <span class="icon">🚪</span> Sign Out
+      </button>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+
+      <!-- ═══════════════ STORES SECTION ═══════════════ -->
+      <div id="sectionStores">
+        <!-- Stats -->
+        <div class="stats-row animate-in">
+          <div class="stat-card">
+            <div class="stat-label">🏪 Stores</div>
+            <div class="stat-value" id="statStoreCount">0</div>
+            <div class="stat-sub">Registered pharmacies</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">📦 Total Items</div>
+            <div class="stat-value" id="statTotalItems">—</div>
+            <div class="stat-sub">Across all stores</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">⚠️ Low Stock</div>
+            <div class="stat-value" id="statLowStock" style="color:var(--warning)">—</div>
+            <div class="stat-sub">Items below 10</div>
+          </div>
+        </div>
+
+        <div class="section-header animate-in delay-1">
+          <div>
+            <h2 class="section-title">My Pharmacies</h2>
+            <p class="section-subtitle">Manage your registered pharmacy stores</p>
+          </div>
+          <button class="btn btn-primary" onclick="openAddStoreModal()">
+            + Add Store
+          </button>
+        </div>
+
+        <div id="storesGrid" class="stores-grid animate-in delay-2"></div>
+
+        <div id="noStores" class="hidden">
+          <div class="empty-state">
+            <div class="empty-state-icon">🏪</div>
+            <h3>No stores yet</h3>
+            <p>Add your first pharmacy to start managing inventory</p>
+            <button class="btn btn-primary mt-4" onclick="openAddStoreModal()">+ Add First Store</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════ INVENTORY SECTION ═══════════════ -->
+      <div id="sectionInventory" class="hidden">
+        <div class="section-header animate-in">
+          <div>
+            <h2 class="section-title">Inventory Management</h2>
+            <p class="section-subtitle">Manage medicine stock for your stores</p>
+          </div>
+        </div>
+
+        <!-- Store selector -->
+        <div style="margin-bottom:20px" class="animate-in delay-1">
+          <label class="form-label" for="invStoreSelect">Select Store</label>
+          <select id="invStoreSelect" class="form-select" style="max-width:320px;margin-top:6px" onchange="loadInventory()">
+            <option value="">-- Choose a store --</option>
+          </select>
+        </div>
+
+        <!-- Add medicine -->
+        <div class="card p-6 mb-6 animate-in delay-2" id="addMedCard" style="display:none">
+          <h3 style="font-size:1rem;font-weight:600;margin-bottom:16px">➕ Add / Update Medicine Stock</h3>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end">
+            <div class="form-group">
+              <label class="form-label" for="invMedName">Medicine Name</label>
+              <div class="autocomplete-wrapper">
+                <input type="text" id="invMedName" class="form-input" placeholder="e.g. Paracetamol 500mg" autocomplete="off" />
+                <div class="autocomplete-list hidden" id="invAutocomplete"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invQty">Quantity</label>
+              <input type="number" id="invQty" class="form-input" placeholder="0" min="0" style="width:90px" />
+            </div>
+            <button class="btn btn-primary" onclick="addInventoryItem()" id="addInvBtn">
+              Save
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory table -->
+        <div id="invTableWrap" class="animate-in delay-3" style="display:none">
+          <div class="inv-header">
+            <h3 style="font-size:1rem;font-weight:600">Stock List</h3>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="invFilter" class="form-input" placeholder="Filter medicines..." style="width:200px;height:40px" oninput="filterInventory(this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Quantity</th>
+                  <th>Status</th>
+                  <th>Quick Update</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="invTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="invEmpty" class="hidden">
+          <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h3>No inventory yet</h3>
+            <p>Add medicines to this store's inventory above</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── Add Store Modal ── -->
+  <div class="modal-overlay hidden" id="addStoreModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="font-display" style="font-size:1.2rem">🏪 Add New Store</h3>
+          <p style="font-size:0.83rem;color:var(--text-secondary);margin-top:3px">Register a new pharmacy location</p>
+        </div>
+        <button class="btn btn-ghost btn-icon" onclick="closeModal('addStoreModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-form" id="addStoreForm">
+          <div class="form-group">
+            <label class="form-label" for="newStoreName">Pharmacy Name *</label>
+            <input type="text" id="newStoreName" class="form-input" placeholder="Apollo Pharmacy" required maxlength="200" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newStoreAddr">Address *</label>
+            <textarea id="newStoreAddr" class="form-input" placeholder="Full address..." required style="resize:none;min-height:75px;max-height:100px"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newStorePhone">Phone *</label>
+            <input type="tel" id="newStorePhone" class="form-input" placeholder="+91 98765 43210" required />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label class="form-label" for="newStoreLat">Latitude *</label>
+              <input type="number" id="newStoreLat" class="form-input" placeholder="17.385" step="0.000001" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newStoreLng">Longitude *</label>
+              <input type="number" id="newStoreLng" class="form-input" placeholder="78.487" step="0.000001" required />
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="autoDetectModal()">
+            📍 Auto-detect location
+          </button>
+          <div id="addStoreError" class="hidden" style="padding:10px 14px;background:rgba(255,78,106,0.1);border:1px solid rgba(255,78,106,0.25);border-radius:var(--radius-md);color:var(--danger);font-size:0.85rem"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addStoreModal')">Cancel</button>
+        <button class="btn btn-primary" id="addStoreBtn" onclick="submitAddStore()">+ Register Store</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    // ── State ──
+    let currentUser = null;
+    let allStores = [];
+    let inventoryData = [];
+
+    // ── Init ──
+    window.addEventListener('DOMContentLoaded', async () => {
+      currentUser = requireAuth('OWNER');
+      if (!currentUser) return;
+      updateNavUser(currentUser);
+      document.getElementById('dropUserName').textContent  = currentUser.name;
+      document.getElementById('dropUserEmail').textContent = currentUser.email;
+
+      document.getElementById('navUserBtn').addEventListener('click', () => {
+        document.getElementById('userDropdown').classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#navUserBtn') && !e.target.closest('#userDropdown'))
+          document.getElementById('userDropdown').classList.add('hidden');
+      });
+
+      await loadStores();
+      setupInvAutocomplete();
+    });
+
+    // ── Section Switch ──
+    function showSection(section) {
+      document.getElementById('sectionStores').classList.toggle('hidden', section !== 'stores');
+      document.getElementById('sectionInventory').classList.toggle('hidden', section !== 'inventory');
+      document.getElementById('navStores').classList.toggle('active', section === 'stores');
+      document.getElementById('navInventory').classList.toggle('active', section === 'inventory');
+      if (section === 'inventory') populateStoreSelect();
+    }
+
+    // ── Stores ──
+    async function loadStores() {
+      try {
+        allStores = await API.getMyStores() || [];
+        renderStores();
+        document.getElementById('statStoreCount').textContent = allStores.length;
+        document.getElementById('storeBadge').textContent = allStores.length;
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    function renderStores() {
+      const grid = document.getElementById('storesGrid');
+      grid.innerHTML = '';
+
+      if (!allStores.length) {
+        document.getElementById('noStores').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('noStores').classList.add('hidden');
+
+      allStores.forEach(store => {
+        const card = document.createElement('div');
+        card.className = 'store-card animate-in';
+        card.innerHTML = `
+          <div class="store-card-head">
+            <div class="store-icon">🏪</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm" onclick="viewInventory(${store.storeId})" title="Manage Inventory">📦</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteStore(${store.storeId},'${escHtml(store.storeName)}')" title="Delete Store">🗑</button>
+            </div>
+          </div>
+          <div class="store-name">${escHtml(store.storeName)}</div>
+          <div class="store-meta">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${escHtml(store.address || '')}
+          </div>
+          <div class="store-meta">📞 ${escHtml(store.phone || '')} &nbsp;·&nbsp; 📍 ${store.latitude?.toFixed(4)}, ${store.longitude?.toFixed(4)}</div>
+          <div class="store-actions">
+            <button class="btn btn-outline btn-sm" onclick="viewInventory(${store.storeId})">📦 Manage Inventory</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openAddStoreModal() {
+      ['newStoreName','newStoreAddr','newStorePhone','newStoreLat','newStoreLng'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('addStoreError').classList.add('hidden');
+      document.getElementById('addStoreModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    async function autoDetectModal() {
+      try {
+        const loc = await getUserLocation();
+        document.getElementById('newStoreLat').value = loc.lat.toFixed(6);
+        document.getElementById('newStoreLng').value = loc.lng.toFixed(6);
+        showToast('Location detected', 'success');
+      } catch { showToast('Could not get location', 'warning'); }
+    }
+
+    async function submitAddStore() {
+      const errEl = document.getElementById('addStoreError');
+      errEl.classList.add('hidden');
+      const btn = document.getElementById('addStoreBtn');
+
+      const name  = document.getElementById('newStoreName').value.trim();
+      const addr  = document.getElementById('newStoreAddr').value.trim();
+      const phone = document.getElementById('newStorePhone').value.trim();
+      const lat   = parseFloat(document.getElementById('newStoreLat').value);
+      const lng   = parseFloat(document.getElementById('newStoreLng').value);
+
+      if (!name||!addr||!phone||isNaN(lat)||isNaN(lng)) {
+        errEl.textContent = 'Please fill in all fields.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      setLoading(btn, true, 'Registering...');
+      try {
+        await API.registerStore({ storeName:name, address:addr, phone, latitude:lat, longitude:lng });
+        showToast('Store registered!', 'success');
+        closeModal('addStoreModal');
+        await loadStores();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+      } finally { setLoading(btn, false); }
+    }
+
+    async function deleteStore(id, name) {
+      const ok = await confirm(`Delete "${name}"? This action cannot be undone.`, 'Delete Store');
+      if (!ok) return;
+      try {
+        await API.deleteStore(id);
+        showToast(`Store "${name}" deleted.`, 'success');
+        await loadStores();
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    // ── Inventory ──
+    function populateStoreSelect() {
+      const sel = document.getElementById('invStoreSelect');
+      sel.innerHTML = '<option value="">-- Choose a store --</option>';
+      allStores.forEach(s => {
+        const sid = s.storeId ?? s.id;
+        sel.innerHTML += `<option value="${sid}">${escHtml(s.storeName)}</option>`;
+      });
+    }
+
+    function viewInventory(storeId) {
+      showSection('inventory');
+      populateStoreSelect();
+      document.getElementById('invStoreSelect').value = storeId;
+      loadInventory();
+    }
+
+    async function loadInventory() {
+      const storeId = document.getElementById('invStoreSelect').value;
+      document.getElementById('addMedCard').style.display = 'none';
+      document.getElementById('invTableWrap').style.display = 'none';
+      document.getElementById('invEmpty').classList.add('hidden');
+
+      if (!storeId) return;
+
+      document.getElementById('addMedCard').style.display = 'block';
+
+      try {
+        inventoryData = await API.getStoreInventory(storeId) || [];
+        renderInventory(inventoryData);
+        updateInvStats();
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    function renderInventory(items) {
+      const body = document.getElementById('invTableBody');
+      body.innerHTML = '';
+
+      if (!items.length) {
+        document.getElementById('invEmpty').classList.remove('hidden');
+        document.getElementById('invTableWrap').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('invEmpty').classList.add('hidden');
+      document.getElementById('invTableWrap').style.display = 'block';
+
+      items.forEach(item => {
+        const tr = document.createElement('tr');
+        const stockClass = item.quantity === 0 ? 'badge-danger' : item.quantity < 10 ? 'badge-warning' : 'badge-success';
+        const stockLabel = item.quantity === 0 ? 'Out of Stock' : item.quantity < 10 ? 'Low Stock' : 'In Stock';
+
+        tr.innerHTML = `
+          <td>
+            <div style="display:flex;align-items:center;gap:9px">
+              <span style="font-size:1.1rem">💊</span>
+              <span style="font-weight:500">${escHtml(item.medicineName)}</span>
+            </div>
+          </td>
+          <td>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="quickUpdate(${item.inventoryId}, ${item.quantity - 1})">−</button>
+              <input type="number" class="qty-input" value="${item.quantity}" min="0" onblur="directUpdate(${item.inventoryId}, this.value)" />
+              <button class="qty-btn" onclick="quickUpdate(${item.inventoryId}, ${item.quantity + 1})">+</button>
+            </div>
+          </td>
+          <td><span class="badge ${stockClass}">${stockLabel}</span></td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="quickUpdate(${item.inventoryId}, 50)" title="Set to 50">Restock to 50</button>
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="deleteInvItem(${item.inventoryId}, '${escHtml(item.medicineName)}')">🗑</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function filterInventory(q) {
+      const lower = q.toLowerCase();
+      const filtered = lower ? inventoryData.filter(i => i.medicineName.toLowerCase().includes(lower)) : inventoryData;
+      renderInventory(filtered);
+    }
+
+    function updateInvStats() {
+      const total   = inventoryData.length;
+      const lowStock = inventoryData.filter(i => i.quantity < 10).length;
+      document.getElementById('statTotalItems').textContent = total;
+      document.getElementById('statLowStock').textContent   = lowStock;
+    }
+
+    async function addInventoryItem() {
+      const storeId = parseInt(document.getElementById('invStoreSelect').value);
+      const name = document.getElementById('invMedName').value.trim();
+      const qty  = parseInt(document.getElementById('invQty').value);
+
+      if (!storeId) { showToast('Please select a store first', 'warning'); return; }
+      if (!name)    { showToast('Please enter medicine name', 'warning'); return; }
+      if (isNaN(qty) || qty < 0) { showToast('Please enter valid quantity', 'warning'); return; }
+
+      const btn = document.getElementById('addInvBtn');
+      setLoading(btn, true, 'Saving...');
+      try {
+        await API.upsertInventory(storeId, name, qty);
+        document.getElementById('invMedName').value = '';
+        document.getElementById('invQty').value = '';
+        showToast(`${name} updated!`, 'success');
+        await loadInventory();
+      } catch (e) { showToast(e.message, 'error'); }
+      finally { setLoading(btn, false); }
+    }
+
+    async function quickUpdate(invId, newQty) {
+      if (newQty < 0) return;
+      const storeId = parseInt(document.getElementById('invStoreSelect').value);
+      const item = inventoryData.find(i => i.inventoryId === invId);
+      if (!item) return;
+      try {
+        await API.upsertInventory(storeId, item.medicineName, newQty);
+        await loadInventory();
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function directUpdate(invId, val) {
+      const newQty = parseInt(val);
+      if (isNaN(newQty) || newQty < 0) return;
+      await quickUpdate(invId, newQty);
+    }
+
+    async function deleteInvItem(invId, name) {
+      const ok = await confirm(`Remove "${name}" from inventory?`);
+      if (!ok) return;
+      try {
+        await API.deleteInventory(invId);
+        showToast(`${name} removed.`, 'success');
+        await loadInventory();
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    // ── Inventory autocomplete ──
+    function setupInvAutocomplete() {
+      const input = document.getElementById('invMedName');
+      const list  = document.getElementById('invAutocomplete');
+
+      const doAC = debounce(async (q) => {
+        if (q.length < 2) { list.classList.add('hidden'); return; }
+        try {
+          const sugg = await API.autocomplete(q);
+          list.innerHTML = '';
+          if (!sugg?.length) { list.classList.add('hidden'); return; }
+          sugg.slice(0,6).forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            item.innerHTML = `<span class="icon">💊</span>${escHtml(s)}`;
+            item.onclick = () => { input.value = s; list.classList.add('hidden'); };
+            list.appendChild(item);
+          });
+          list.classList.remove('hidden');
+        } catch {}
+      }, 250);
+
+      input.addEventListener('input', () => doAC(input.value.trim()));
+      input.addEventListener('keydown', e => { if (e.key === 'Escape') list.classList.add('hidden'); });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.autocomplete-wrapper')) list.classList.add('hidden');
+      });
+    }
+
+    // ── Logout ──
+    function handleLogout() {
+      API.logout();
+      window.location.href = '../index.html';
+    }
+  </script>
+</body>
+</html>

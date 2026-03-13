@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediNear — Find Medicine Near You</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* ── Landing page specific ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      background: var(--primary-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: slideUp 0.6s ease both;
+    }
+
+    .hero-badge-dot {
+      width: 7px; height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 1.5s ease infinite;
+    }
+
+    .hero-title {
+      font-family: 'Clash Display', sans-serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 22px;
+      animation: slideUp 0.6s ease 0.1s both;
+    }
+
+    .hero-title .line-green {
+      color: var(--primary);
+      display: block;
+      position: relative;
+    }
+
+    .hero-title .line-green::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), transparent);
+      border-radius: 2px;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 580px;
+      line-height: 1.65;
+      margin-bottom: 52px;
+      animation: slideUp 0.6s ease 0.2s both;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 760px;
+      width: 100%;
+      animation: slideUp 0.6s ease 0.3s both;
+    }
+
+    .portal-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      padding: 36px 32px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      overflow: hidden;
+      text-decoration: none;
+      display: block;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: var(--transition);
+      border-radius: var(--radius-xl);
+    }
+
+    .portal-card.customer::before {
+      background: radial-gradient(ellipse at 30% 30%, var(--primary-glow), transparent 60%);
+    }
+
+    .portal-card.owner::before {
+      background: radial-gradient(ellipse at 70% 30%, var(--accent-glow), transparent 60%);
+    }
+
+    .portal-card:hover::before { opacity: 1; }
+
+    .portal-card:hover {
+      border-color: var(--border);
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+
+    .portal-card:hover .portal-icon { transform: scale(1.08); }
+
+    .portal-icon {
+      width: 68px; height: 68px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      margin-bottom: 22px;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .portal-card.customer .portal-icon {
+      background: linear-gradient(135deg, var(--primary-glass), rgba(0,229,176,0.15));
+      border: 1px solid var(--border);
+    }
+
+    .portal-card.owner .portal-icon {
+      background: linear-gradient(135deg, var(--accent-glow), rgba(61,216,245,0.15));
+      border: 1px solid rgba(61,216,245,0.2);
+    }
+
+    .portal-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .portal-card.customer .portal-tag { background: var(--primary-glass); color: var(--primary); border: 1px solid var(--border); }
+    .portal-card.owner    .portal-tag { background: var(--accent-glow);   color: var(--accent);  border: 1px solid rgba(61,216,245,0.25); }
+
+    .portal-title {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .portal-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .portal-features {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 28px;
+    }
+
+    .portal-feature {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .portal-feature-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .portal-card.customer .portal-feature-dot { background: var(--primary); }
+    .portal-card.owner    .portal-feature-dot { background: var(--accent); }
+
+    .portal-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .portal-card.customer .portal-arrow { color: var(--primary); }
+    .portal-card.owner    .portal-arrow { color: var(--accent); }
+    .portal-card:hover .portal-arrow { gap: 14px; }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex;
+      gap: 40px;
+      margin-top: 60px;
+      animation: slideUp 0.6s ease 0.4s both;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .strip-stat { text-align: center; }
+
+    .strip-stat-value {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .strip-stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+
+    .strip-divider { width: 1px; background: var(--border-dim); }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">M</div>
+      <span class="nav-logo-text">Medi<span>Near</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-link" id="navLogin" onclick="showLoginChoice()">Sign In</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <main class="hero">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      AI-Powered Medicine Finder
+    </div>
+
+    <h1 class="hero-title">
+      Find Medicine
+      <span class="line-green">Near You</span>
+    </h1>
+
+    <p class="hero-sub">
+      Locate medicines at nearby pharmacies instantly. 
+      Ask our AI assistant, get real-time stock updates, 
+      and navigate to your nearest pharmacy — all in one place.
+    </p>
+
+    <!-- Portal Cards -->
+    <div class="portal-grid">
+      <!-- Customer Portal -->
+      <a href="customer/login.html" class="portal-card customer">
+        <div class="portal-icon">🏥</div>
+        <div class="portal-tag">For Patients</div>
+        <h2 class="portal-title">Customer</h2>
+        <p class="portal-desc">Search for medicines, find nearby pharmacies, and get AI-powered health guidance.</p>
+        <div class="portal-features">
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Search medicines near you</div>
+          <div class="portal-feature"><span class="portal-feature-dot"></span> AI Medicine Assistant</div>
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Get directions & routes</div>
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Real-time stock info</div>
+        </div>
+        <div class="portal-arrow">Get Started →</div>
+      </a>
+
+      <!-- Owner Portal -->
+      <a href="owner/login.html" class="portal-card owner">
+        <div class="portal-icon">🏪</div>
+        <div class="portal-tag">For Pharmacies</div>
+        <h2 class="portal-title">Store Owner</h2>
+        <p class="portal-desc">Register your pharmacy, manage your inventory, and reach more customers.</p>
+        <div class="portal-features">
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Register your pharmacy</div>
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Manage medicine inventory</div>
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Update stock in real-time</div>
+          <div class="portal-feature"><span class="portal-feature-dot"></span> Multiple store support</div>
+        </div>
+        <div class="portal-arrow" style="color:var(--accent)">Get Started →</div>
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-strip">
+      <div class="strip-stat">
+        <div class="strip-stat-value">AI</div>
+        <div class="strip-stat-label">Powered Assistant</div>
+      </div>
+      <div class="strip-divider"></div>
+      <div class="strip-stat">
+        <div class="strip-stat-value">5km</div>
+        <div class="strip-stat-label">Default Radius</div>
+      </div>
+      <div class="strip-divider"></div>
+      <div class="strip-stat">
+        <div class="strip-stat-value">Live</div>
+        <div class="strip-stat-label">Stock Updates</div>
+      </div>
+      <div class="strip-divider"></div>
+      <div class="strip-stat">
+        <div class="strip-stat-value">Free</div>
+        <div class="strip-stat-label">For Customers</div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    // Redirect if already logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      const user = API.user.get();
+      if (user && API.token.get()) {
+        if (user.role === 'OWNER') window.location.href = 'owner/dashboard.html';
+        else window.location.href = 'customer/dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>

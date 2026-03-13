@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Register — MediNear</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    body { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 40px 24px; }
+
+    .register-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      padding: 44px 40px;
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+
+    @media (max-width: 520px) { .register-card { padding: 32px 24px; } }
+
+    .reg-header { margin-bottom: 32px; }
+    .reg-badge {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      padding: 5px 14px;
+      background: var(--primary-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    .reg-title { font-family: 'Clash Display', sans-serif; font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+    .reg-subtitle { color: var(--text-secondary); font-size: 0.88rem; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 420px) { .form-row { grid-template-columns: 1fr; } }
+
+    .pw-strength { height: 4px; background: var(--bg-surface); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .pw-strength-bar { height: 100%; border-radius: 2px; transition: all 0.4s ease; width: 0; }
+    .pw-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .terms-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <div class="register-card animate-in">
+    <a href="login.html" class="auth-back" style="display:inline-flex;align-items:center;gap:7px;font-size:0.85rem;color:var(--text-muted);text-decoration:none;margin-bottom:28px;transition:var(--transition)">← Back to Login</a>
+
+    <div class="reg-header">
+      <div class="reg-badge">🏥 Customer Account</div>
+      <h1 class="reg-title">Create Account</h1>
+      <p class="reg-subtitle">Join MediNear and find medicines near you</p>
+    </div>
+
+    <form id="registerForm" onsubmit="handleRegister(event)" style="display:flex;flex-direction:column;gap:16px">
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <div class="input-wrapper">
+          <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="name" class="form-input" placeholder="John Doe" required minlength="2" maxlength="100" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <div class="input-wrapper">
+          <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="email" class="form-input" placeholder="you@example.com" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrapper">
+          <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="password" class="form-input" placeholder="Min. 6 characters" required minlength="6" oninput="checkStrength(this.value)" />
+          <button type="button" class="input-action" onclick="togglePwd('password', this)">👁</button>
+        </div>
+        <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+        <p class="pw-hint" id="pwHint">Enter a password</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirmPassword">Confirm Password</label>
+        <div class="input-wrapper">
+          <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter password" required />
+          <button type="button" class="input-action" onclick="togglePwd('confirmPassword', this)">👁</button>
+        </div>
+      </div>
+
+      <div id="regError" class="hidden" style="padding:12px 16px;background:rgba(255,78,106,0.1);border:1px solid rgba(255,78,106,0.25);border-radius:var(--radius-md);color:var(--danger);font-size:0.88rem"></div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-full" id="regBtn">
+        Create Account
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:20px;font-size:0.875rem;color:var(--text-muted)">
+      Already have an account? <a href="login.html" style="color:var(--primary);font-weight:600;text-decoration:none">Sign in</a>
+    </p>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    function togglePwd(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+    }
+
+    function checkStrength(pw) {
+      const bar  = document.getElementById('pwBar');
+      const hint = document.getElementById('pwHint');
+      let score = 0;
+      if (pw.length >= 6)  score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+      const levels = [
+        { w: '0%',   c: 'transparent',       t: 'Enter a password' },
+        { w: '25%',  c: 'var(--danger)',      t: 'Too weak' },
+        { w: '50%',  c: 'var(--warning)',     t: 'Fair' },
+        { w: '75%',  c: 'var(--accent)',      t: 'Good' },
+        { w: '100%', c: 'var(--success)',     t: 'Strong 💪' },
+      ];
+      const lv = levels[Math.min(score, 4)];
+      bar.style.width = lv.w;
+      bar.style.background = lv.c;
+      hint.textContent = lv.t;
+      hint.style.color = lv.c;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById('regBtn');
+      const errEl = document.getElementById('regError');
+      errEl.classList.add('hidden');
+
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const pw      = document.getElementById('password').value;
+      const confirm = document.getElementById('confirmPassword').value;
+
+      if (pw !== confirm) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      setLoading(btn, true, 'Creating account...');
+      try {
+        const user = await API.register({ name, email, password: pw, role: 'CUSTOMER' });
+        showToast('Account created! Welcome, ' + user.name + '!', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } catch (err) {
+        errEl.textContent = err.message || 'Registration failed.';
+        errEl.classList.remove('hidden');
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+  </script>
+</body>
+</html>

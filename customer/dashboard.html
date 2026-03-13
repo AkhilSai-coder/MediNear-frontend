@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard — MediNear</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    .page-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      min-height: calc(100vh - 70px);
+    }
+
+    .page-content { padding: 32px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+    /* Search hero */
+    .search-hero {
+      background: linear-gradient(135deg, var(--bg-card) 0%, #0d2318 100%);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      padding: 40px 36px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .search-hero::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,229,176,0.08) 0%, transparent 60%);
+      top: -150px; right: -100px;
+      pointer-events: none;
+    }
+
+    .search-hero-title {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .search-hero-sub { color: var(--text-secondary); margin-bottom: 24px; font-size: 0.92rem; }
+
+    .search-bar-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .search-bar-row { grid-template-columns: 1fr 1fr; }
+      .search-bar-row .autocomplete-wrapper { grid-column: 1/-1; }
+    }
+
+    .radius-select {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      padding: 12px 36px 12px 14px;
+      cursor: pointer;
+      outline: none;
+      transition: var(--transition);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300e5b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .radius-select:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    .location-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-dim);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .location-btn:hover { border-color: var(--border); color: var(--primary); }
+    .location-btn.active { border-color: var(--primary); color: var(--primary); background: var(--primary-glass); }
+
+    /* Results */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .results-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .results-count strong { color: var(--primary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .page-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-btn:hover { border-color: var(--border); color: var(--text-primary); }
+    .page-btn.active { background: var(--primary); color: var(--text-inverse); border-color: var(--primary); }
+    .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* Content tabs */
+    .content-section { margin-top: 32px; }
+
+    /* AI chat section */
+    .ai-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: linear-gradient(135deg, rgba(0,229,176,0.12), rgba(61,216,245,0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .ai-badge-dot { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+    .medicine-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .medicine-pill {
+      padding: 5px 14px;
+      background: var(--primary-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .medicine-pill:hover { background: rgba(0,229,176,0.15); }
+
+    /* Quick suggestions */
+    .quick-sugg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .quick-btn {
+      padding: 7px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quick-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-glass); }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <a href="../index.html" class="nav-logo" style="text-decoration:none">
+      <div class="nav-logo-icon">M</div>
+      <span class="nav-logo-text">Medi<span>Near</span></span>
+    </a>
+
+    <div class="nav-links">
+      <button class="tab-btn active" id="tabSearch" onclick="switchTab('search')">🔍 Search</button>
+      <button class="tab-btn" id="tabAI" onclick="switchTab('ai')">🤖 AI Assistant</button>
+    </div>
+
+    <div class="nav-user" id="navUserBtn">
+      <div class="nav-avatar" id="navAvatar">U</div>
+      <span id="navUserName" style="font-size:0.875rem;font-weight:600">User</span>
+      <svg width="12" height="12" viewBox="0 0 12 8" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M1 1l5 5 5-5"/></svg>
+    </div>
+  </nav>
+
+  <!-- User dropdown -->
+  <div id="userDropdown" class="hidden" style="position:fixed;top:78px;right:24px;z-index:200;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:8px;min-width:200px">
+    <div style="padding:12px 14px 10px;border-bottom:1px solid var(--border-dim);margin-bottom:6px">
+      <p style="font-weight:600;font-size:0.9rem" id="dropUserName">User</p>
+      <p style="font-size:0.78rem;color:var(--text-muted)" id="dropUserEmail"></p>
+      <span class="badge badge-success mt-1">Customer</span>
+    </div>
+    <button onclick="handleLogout()" class="btn btn-ghost btn-sm btn-full" style="justify-content:flex-start;border-radius:var(--radius-md)">🚪 Sign Out</button>
+  </div>
+
+  <div class="page-layout">
+    <div class="page-content">
+
+      <!-- SEARCH TAB -->
+      <div id="tabContentSearch">
+        <div class="search-hero animate-in">
+          <h1 class="search-hero-title">Find Medicine Near You 🔍</h1>
+          <p class="search-hero-sub">Search for any medicine and discover nearby pharmacies with real-time stock info</p>
+
+          <div class="search-bar-row">
+            <div class="autocomplete-wrapper">
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="medicineSearch" class="form-input" placeholder="Search medicine e.g. Paracetamol..." autocomplete="off" />
+              </div>
+              <div class="autocomplete-list hidden" id="autocompleteList"></div>
+            </div>
+
+            <select class="radius-select" id="radiusSelect">
+              <option value="2">2 km</option>
+              <option value="5" selected>5 km</option>
+              <option value="10">10 km</option>
+              <option value="20">20 km</option>
+              <option value="50">50 km</option>
+            </select>
+
+            <button class="location-btn" id="locationBtn" onclick="detectLocation()">
+              📍 <span id="locationBtnText">Use Location</span>
+            </button>
+
+            <button class="btn btn-primary" onclick="searchMedicines()" id="searchBtn">
+              Search
+            </button>
+          </div>
+
+          <div class="quick-sugg">
+            <span style="font-size:0.78rem;color:var(--text-muted);align-self:center">Popular:</span>
+            <button class="quick-btn" onclick="quickSearch('Paracetamol')">Paracetamol</button>
+            <button class="quick-btn" onclick="quickSearch('Ibuprofen')">Ibuprofen</button>
+            <button class="quick-btn" onclick="quickSearch('Amoxicillin')">Amoxicillin</button>
+            <button class="quick-btn" onclick="quickSearch('Cetirizine')">Cetirizine</button>
+            <button class="quick-btn" onclick="quickSearch('Metformin')">Metformin</button>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="searchResults" class="hidden">
+          <div class="results-header">
+            <div>
+              <p class="results-count">Found <strong id="resultCount">0</strong> pharmacies for <strong id="resultMed" style="color:var(--text-primary)"></strong></p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-size:0.8rem;color:var(--text-muted)">Sort by distance</span>
+            </div>
+          </div>
+          <div class="results-grid" id="resultsGrid"></div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div id="noResults" class="hidden">
+          <div class="empty-state">
+            <div class="empty-state-icon">💊</div>
+            <h3>No pharmacies found</h3>
+            <p>Try a different medicine name or increase the search radius</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI CHAT TAB -->
+      <div id="tabContentAI" class="hidden">
+        <div class="ai-header animate-in">
+          <div>
+            <h2 class="section-title">AI Medicine Assistant</h2>
+            <p class="section-subtitle">Ask about medicines, symptoms, or find nearby pharmacies with AI</p>
+          </div>
+          <div class="ai-badge"><span class="ai-badge-dot"></span> AI Powered</div>
+        </div>
+
+        <div class="chat-container animate-in delay-1">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-message bot">
+              <div class="chat-avatar">🤖</div>
+              <div class="chat-bubble">
+                <p>Hi! I'm MediNear AI 👋</p>
+                <p style="margin-top:6px">I can help you find medicines, suggest treatments for common ailments, and locate nearby pharmacies. What can I help you with today?</p>
+                <div class="medicine-pills" style="margin-top:10px">
+                  <button class="medicine-pill" onclick="sendQuickMsg('I have fever and headache, what medicine should I take?')">🤒 Fever & Headache</button>
+                  <button class="medicine-pill" onclick="sendQuickMsg('What medicines are available for cold and cough?')">🤧 Cold & Cough</button>
+                  <button class="medicine-pill" onclick="sendQuickMsg('Find Paracetamol near me')">💊 Find Paracetamol</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <textarea id="chatInput" placeholder="Ask about medicines or symptoms... (Press Enter to send)" rows="1" onkeydown="handleChatKey(event)" oninput="autoResizeTA(this)"></textarea>
+            <button class="btn btn-primary" id="sendBtn" onclick="sendChat()" style="padding:10px 18px;height:44px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    // ── State ──
+    let currentUser = null;
+    let userLat = null, userLng = null;
+    let currentPage = 0;
+    let currentMedicine = '';
+    let totalPages = 0;
+
+    // ── Init ──
+    window.addEventListener('DOMContentLoaded', () => {
+      currentUser = requireAuth();
+      if (!currentUser) return;
+      updateNavUser(currentUser);
+      document.getElementById('dropUserName').textContent  = currentUser.name;
+      document.getElementById('dropUserEmail').textContent = currentUser.email;
+      setupAutocomplete();
+
+      // Toggle user dropdown
+      document.getElementById('navUserBtn').addEventListener('click', () => {
+        document.getElementById('userDropdown').classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#navUserBtn') && !e.target.closest('#userDropdown')) {
+          document.getElementById('userDropdown').classList.add('hidden');
+        }
+      });
+    });
+
+    // ── Tabs ──
+    function switchTab(tab) {
+      document.getElementById('tabContentSearch').classList.toggle('hidden', tab !== 'search');
+      document.getElementById('tabContentAI').classList.toggle('hidden', tab !== 'ai');
+      document.getElementById('tabSearch').classList.toggle('active', tab === 'search');
+      document.getElementById('tabAI').classList.toggle('active', tab === 'ai');
+    }
+
+    // ── Location ──
+    async function detectLocation() {
+      const btn = document.getElementById('locationBtn');
+      const txt = document.getElementById('locationBtnText');
+      txt.textContent = 'Detecting...';
+      btn.disabled = true;
+      try {
+        const loc = await getUserLocation();
+        userLat = loc.lat;
+        userLng = loc.lng;
+        btn.classList.add('active');
+        txt.textContent = `📍 ${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}`;
+        showToast('Location detected!', 'success');
+      } catch {
+        showToast('Could not detect location. Please allow location access.', 'warning');
+        txt.textContent = 'Use Location';
+      }
+      btn.disabled = false;
+    }
+
+    // ── Autocomplete ──
+    function setupAutocomplete() {
+      const input = document.getElementById('medicineSearch');
+      const list  = document.getElementById('autocompleteList');
+
+      const doAC = debounce(async (q) => {
+        if (q.length < 2) { list.classList.add('hidden'); return; }
+        try {
+          const suggestions = await API.autocomplete(q);
+          list.innerHTML = '';
+          if (!suggestions?.length) { list.classList.add('hidden'); return; }
+          suggestions.slice(0,8).forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            item.innerHTML = `<span class="icon">💊</span>${escHtml(s)}`;
+            item.onclick = () => { input.value = s; list.classList.add('hidden'); };
+            list.appendChild(item);
+          });
+          list.classList.remove('hidden');
+        } catch {}
+      }, 250);
+
+      input.addEventListener('input', () => doAC(input.value.trim()));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); list.classList.add('hidden'); searchMedicines(); }
+        if (e.key === 'Escape') list.classList.add('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.autocomplete-wrapper')) list.classList.add('hidden');
+      });
+    }
+
+    function quickSearch(med) {
+      document.getElementById('medicineSearch').value = med;
+      searchMedicines();
+    }
+
+    // ── Search ──
+    async function searchMedicines(page = 0) {
+      const medicine = document.getElementById('medicineSearch').value.trim();
+      const radius   = parseFloat(document.getElementById('radiusSelect').value);
+
+      if (!medicine) { showToast('Please enter a medicine name', 'warning'); return; }
+
+      if (!userLat || !userLng) {
+        const ok = await detectLocation().catch(() => null);
+        if (!userLat) { showToast('Location needed to search nearby pharmacies', 'warning'); return; }
+      }
+
+      const btn = document.getElementById('searchBtn');
+      setLoading(btn, true, 'Searching...');
+      document.getElementById('searchResults').classList.add('hidden');
+      document.getElementById('noResults').classList.add('hidden');
+
+      try {
+        const result = await API.searchNearby(medicine, userLat, userLng, radius, page, 10);
+        currentMedicine = medicine;
+        currentPage = page;
+        totalPages = result.totalPages || 0;
+
+        document.getElementById('resultCount').textContent  = result.totalElements || 0;
+        document.getElementById('resultMed').textContent    = `"${medicine}"`;
+
+        const grid = document.getElementById('resultsGrid');
+        grid.innerHTML = '';
+
+        if (!result.content?.length) {
+          document.getElementById('noResults').classList.remove('hidden');
+        } else {
+          result.content.forEach(store => {
+            grid.appendChild(createPharmacyCard(store, userLat, userLng));
+          });
+          document.getElementById('searchResults').classList.remove('hidden');
+          renderPagination(result.totalPages, page);
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    function renderPagination(total, current) {
+      const pag = document.getElementById('pagination');
+      pag.innerHTML = '';
+      if (total <= 1) return;
+
+      const prev = document.createElement('button');
+      prev.className = 'page-btn';
+      prev.textContent = '←';
+      prev.disabled = current === 0;
+      prev.onclick = () => searchMedicines(current - 1);
+      pag.appendChild(prev);
+
+      for (let i = 0; i < total; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (i === current ? ' active' : '');
+        btn.textContent = i + 1;
+        btn.onclick = () => searchMedicines(i);
+        pag.appendChild(btn);
+      }
+
+      const next = document.createElement('button');
+      next.className = 'page-btn';
+      next.textContent = '→';
+      next.disabled = current === total - 1;
+      next.onclick = () => searchMedicines(current + 1);
+      pag.appendChild(next);
+    }
+
+    // ── AI Chat ──
+    function handleChatKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+    }
+
+    function autoResizeTA(ta) {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 110) + 'px';
+    }
+
+    function sendQuickMsg(msg) {
+      document.getElementById('chatInput').value = msg;
+      sendChat();
+    }
+
+    function appendMessage(role, html) {
+      const messages = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `chat-message ${role}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'chat-avatar';
+      avatar.textContent = role === 'bot' ? '🤖' : getInitials(currentUser?.name);
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble';
+      bubble.innerHTML = html;
+
+      div.appendChild(avatar);
+      div.appendChild(bubble);
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+      return bubble;
+    }
+
+  async function sendChat() {
+
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+
+  if (!msg) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  appendMessage('user', escHtml(msg));
+
+  const typing = appendMessage(
+    'bot',
+    '<span style="display:flex;gap:6px;align-items:center"><span class="spinner" style="width:14px;height:14px"></span><span style="color:var(--text-muted);font-size:0.85rem">MediNear AI is thinking...</span></span>'
+  );
+
+  try {
+
+    await new Promise(r => setTimeout(r,600));
+
+    const message = msg.toLowerCase();
+
+    let foundMedicine = null;
+
+    // Detect medicine inside sentence
+    Object.keys(medicineInfo).forEach(med => {
+      if(message.includes(med)){
+        foundMedicine = med;
+      }
+    });
+
+    let response = "";
+
+    if(foundMedicine){
+
+      const med = medicineInfo[foundMedicine];
+
+      response = `
+      <p><strong>💊 ${foundMedicine.toUpperCase()}</strong></p>
+
+      <table style="width:100%;border-collapse:collapse;margin-top:6px">
+
+        <tr>
+          <td style="padding:6px;font-weight:600">🩺 Use</td>
+          <td style="padding:6px">${med.use}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:6px;font-weight:600">📖 Description</td>
+          <td style="padding:6px">${med.description}</td>
+        </tr>
+
+        <tr>
+          <td style="padding:6px;font-weight:600">⚠ Side Effects</td>
+          <td style="padding:6px">${med.sideEffects}</td>
+        </tr>
+
+      </table>
+
+      <p style="color:#f87171;margin-top:8px;font-size:0.85rem">
+      ⚠ This information is for educational purposes only. Please consult a doctor before using any medicine.
+      </p>
+      `;
+
+    } else {
+
+      response = `
+      <p>I couldn't detect a medicine in your message.</p>
+
+      <p style="margin-top:6px">Try asking about these medicines:</p>
+
+      <div class="medicine-pills">
+
+        <button class="medicine-pill" onclick="sendQuickMsg('paracetamol')">💊 Paracetamol</button>
+        <button class="medicine-pill" onclick="sendQuickMsg('ibuprofen')">💊 Ibuprofen</button>
+        <button class="medicine-pill" onclick="sendQuickMsg('cetirizine')">💊 Cetirizine</button>
+        <button class="medicine-pill" onclick="sendQuickMsg('amoxicillin')">💊 Amoxicillin</button>
+        <button class="medicine-pill" onclick="sendQuickMsg('metformin')">💊 Metformin</button>
+
+      </div>
+      `;
+    }
+
+    typing.innerHTML = response;
+
+  } catch(err){
+
+    typing.innerHTML =
+      `<span style="color:red">AI error</span>`;
+
+  }
+
+}
+    // ── Logout ──
+    function handleLogout() {
+      API.logout();
+      window.location.href = '../index.html';
+    }
+  </script>
+
+  <script src="../js/medicineAI.js"></script>
+
+</body>
+</html>

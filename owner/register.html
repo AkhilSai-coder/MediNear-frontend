@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Register — MediNear</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    body { 
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .reg-split {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .reg-split { grid-template-columns: 1fr; }
+      .reg-sidebar { display: none; }
+    }
+
+    /* Sidebar */
+    .reg-sidebar {
+      background: linear-gradient(170deg, #05111a, #0a1e30, #061a26);
+      padding: 52px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .reg-sidebar::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(61,216,245,0.1) 0%, transparent 65%);
+      top: -80px; right: -80px;
+      pointer-events: none;
+    }
+
+    .sidebar-content { position: relative; z-index: 1; }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 48px;
+    }
+
+    .sidebar-logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-inverse);
+    }
+
+    .sidebar-logo-text {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .sidebar-logo-text span { color: var(--accent); }
+
+    .sidebar-title {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-title span { color: var(--accent); }
+
+    .sidebar-desc { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.65; margin-bottom: 36px; }
+
+    .sidebar-steps { display: flex; flex-direction: column; gap: 12px; }
+
+    .sidebar-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      background: rgba(61,216,245,0.05);
+      border: 1px solid rgba(61,216,245,0.1);
+      border-radius: var(--radius-md);
+    }
+
+    .step-num {
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, var(--accent), #1fc4e0);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-inverse);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+    .step-text p  { font-size: 0.79rem; color: var(--text-muted); }
+
+    /* Main form area */
+    .reg-main {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 52px 40px;
+      overflow-y: auto;
+      background: var(--bg-deep);
+    }
+
+    .reg-form-wrap { width: 100%; max-width: 520px; }
+
+    .reg-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 36px;
+    }
+
+    .reg-step-pill {
+      height: 5px;
+      flex: 1;
+      border-radius: 3px;
+      background: var(--bg-surface);
+      transition: background 0.4s ease;
+    }
+
+    .reg-step-pill.active   { background: linear-gradient(90deg, var(--accent), var(--primary)); }
+    .reg-step-pill.done     { background: var(--primary); }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; animation: fadeIn 0.35s ease; }
+
+    .step-header { margin-bottom: 28px; }
+    .step-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .step-title { font-family: 'Clash Display', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+    .step-sub   { color: var(--text-secondary); font-size: 0.88rem; }
+
+    .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .form-2col { grid-template-columns: 1fr; } .reg-main { padding: 32px 20px; } }
+
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      gap: 12px;
+    }
+
+    /* Store info preview */
+    .store-preview {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .store-preview.visible { display: block; }
+
+    .preview-label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 12px; }
+
+    .preview-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 0.85rem; }
+    .preview-key  { color: var(--text-muted); min-width: 80px; }
+    .preview-val  { color: var(--text-primary); font-weight: 500; }
+
+    .map-picker {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .map-picker:hover { border-color: var(--border); }
+
+    .pw-strength { height: 4px; background: var(--bg-surface); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .pw-strength-bar { height: 100%; border-radius: 2px; transition: all 0.4s ease; width: 0; }
+    .pw-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <div class="reg-split">
+    <!-- Sidebar -->
+    <div class="reg-sidebar">
+      <div class="sidebar-content">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">M</div>
+          <span class="sidebar-logo-text">Medi<span>Near</span></span>
+        </div>
+
+        <h2 class="sidebar-title">Register Your <span>Pharmacy</span></h2>
+        <p class="sidebar-desc">Join MediNear and connect your pharmacy with thousands of customers looking for medicines nearby.</p>
+
+        <div class="sidebar-steps">
+          <div class="sidebar-step">
+            <div class="step-num">1</div>
+            <div class="step-text"><h4>Account Details</h4><p>Your name, email & password</p></div>
+          </div>
+          <div class="sidebar-step">
+            <div class="step-num">2</div>
+            <div class="step-text"><h4>Store Information</h4><p>Pharmacy name, address & contact</p></div>
+          </div>
+          <div class="sidebar-step">
+            <div class="step-num">3</div>
+            <div class="step-text"><h4>Set Location</h4><p>GPS coordinates for nearby search</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form area -->
+    <div class="reg-main">
+      <div class="reg-form-wrap">
+        <a href="login.html" style="display:inline-flex;align-items:center;gap:7px;font-size:0.85rem;color:var(--text-muted);text-decoration:none;margin-bottom:28px;transition:var(--transition)">← Back to Login</a>
+
+        <!-- Progress bar -->
+        <div class="reg-progress">
+          <div class="reg-step-pill active" id="pill0"></div>
+          <div class="reg-step-pill" id="pill1"></div>
+          <div class="reg-step-pill" id="pill2"></div>
+        </div>
+
+        <!-- STEP 1: Account -->
+        <div class="step-panel active" id="step0">
+          <div class="step-header">
+            <p class="step-label">Step 1 of 3</p>
+            <h2 class="step-title">Account Details</h2>
+            <p class="step-sub">Create your owner account to get started</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label" for="ownerName">Full Name *</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="ownerName" class="form-input" placeholder="Dr. Ramesh Kumar" required minlength="2" maxlength="100" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ownerEmail">Email Address *</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="ownerEmail" class="form-input" placeholder="owner@pharmacy.com" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ownerPw">Password *</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <input type="password" id="ownerPw" class="form-input" placeholder="Min. 6 characters" required minlength="6" oninput="checkStrength(this.value)" />
+                <button type="button" class="input-action" onclick="togglePwd('ownerPw',this)">👁</button>
+              </div>
+              <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+              <p class="pw-hint" id="pwHint">Enter a password</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ownerPwConfirm">Confirm Password *</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <input type="password" id="ownerPwConfirm" class="form-input" placeholder="Re-enter password" required />
+                <button type="button" class="input-action" onclick="togglePwd('ownerPwConfirm',this)">👁</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <span style="font-size:0.85rem;color:var(--text-muted)">Already have an account? <a href="login.html" style="color:var(--accent);text-decoration:none;font-weight:600">Sign in</a></span>
+            <button class="btn btn-primary" onclick="goStep(1)">Next → Store Info</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Store Info -->
+        <div class="step-panel" id="step1">
+          <div class="step-header">
+            <p class="step-label">Step 2 of 3</p>
+            <h2 class="step-title">Store Information</h2>
+            <p class="step-sub">Tell us about your pharmacy</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="form-group">
+              <label class="form-label" for="storeName">Pharmacy Name *</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <input type="text" id="storeName" class="form-input" placeholder="Apollo Pharmacy" required maxlength="200" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="storeAddress">Full Address *</label>
+              <textarea id="storeAddress" class="form-input form-textarea" placeholder="Shop No. 12, MG Road, Hyderabad, Telangana 500001" required maxlength="500" style="min-height:80px;resize:none"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="storePhone">Phone Number *</label>
+              <div class="input-wrapper">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .5H5a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.1a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 15.02v1.9z"/></svg>
+                <input type="tel" id="storePhone" class="form-input" placeholder="+91 98765 43210" required pattern="^[+]?[0-9 \-]{7,20}$" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn btn-ghost" onclick="goStep(0)">← Back</button>
+            <button class="btn btn-primary" onclick="goStep(2)">Next → Set Location</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Location & Submit -->
+        <div class="step-panel" id="step2">
+          <div class="step-header">
+            <p class="step-label">Step 3 of 3</p>
+            <h2 class="step-title">Set Location</h2>
+            <p class="step-sub">Help customers find your pharmacy on the map</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <button type="button" class="btn btn-outline btn-full" onclick="autoDetectStore()" id="autoLocBtn">
+              📍 Auto-Detect My Location
+            </button>
+
+            <div class="form-2col">
+              <div class="form-group">
+                <label class="form-label" for="storeLat">Latitude *</label>
+                <input type="number" id="storeLat" class="form-input" placeholder="17.3850" step="0.000001" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="storeLng">Longitude *</label>
+                <input type="number" id="storeLng" class="form-input" placeholder="78.4867" step="0.000001" required />
+              </div>
+            </div>
+
+            <!-- Summary preview -->
+            <div class="store-preview visible" id="regPreview">
+              <div class="preview-label">Registration Summary</div>
+              <div class="preview-item"><span class="preview-key">Name:</span><span class="preview-val" id="prevName">—</span></div>
+              <div class="preview-item"><span class="preview-key">Email:</span><span class="preview-val" id="prevEmail">—</span></div>
+              <div class="preview-item"><span class="preview-key">Store:</span><span class="preview-val" id="prevStore">—</span></div>
+              <div class="preview-item"><span class="preview-key">Phone:</span><span class="preview-val" id="prevPhone">—</span></div>
+              <div class="preview-item"><span class="preview-key">Address:</span><span class="preview-val" id="prevAddr" style="max-width:240px;word-break:break-word">—</span></div>
+            </div>
+          </div>
+
+          <div id="regError" class="hidden mt-3" style="padding:12px 16px;background:rgba(255,78,106,0.1);border:1px solid rgba(255,78,106,0.25);border-radius:var(--radius-md);color:var(--danger);font-size:0.88rem"></div>
+
+          <div class="step-nav">
+            <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+            <button class="btn btn-primary btn-lg" id="submitBtn" onclick="handleRegister()">
+              🚀 Create Account & Register Store
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    let currentStep = 0;
+
+    function updateProgress(step) {
+      for (let i = 0; i < 3; i++) {
+        const pill = document.getElementById(`pill${i}`);
+        pill.classList.remove('active', 'done');
+        if (i < step) pill.classList.add('done');
+        else if (i === step) pill.classList.add('active');
+      }
+    }
+
+    function goStep(next) {
+      // Validate current step
+      if (next > currentStep) {
+        if (currentStep === 0 && !validateStep0()) return;
+        if (currentStep === 1 && !validateStep1()) return;
+      }
+
+      // Update preview on step 2
+      if (next === 2) updatePreview();
+
+      document.getElementById(`step${currentStep}`).classList.remove('active');
+      currentStep = next;
+      document.getElementById(`step${currentStep}`).classList.add('active');
+      updateProgress(currentStep);
+      window.scrollTo(0, 0);
+    }
+
+    function validateStep0() {
+      const name   = document.getElementById('ownerName').value.trim();
+      const email  = document.getElementById('ownerEmail').value.trim();
+      const pw     = document.getElementById('ownerPw').value;
+      const pwc    = document.getElementById('ownerPwConfirm').value;
+      if (!name || name.length < 2)   { showToast('Name must be at least 2 characters', 'warning'); return false; }
+      if (!email)                      { showToast('Please enter your email', 'warning'); return false; }
+      if (pw.length < 6)               { showToast('Password must be at least 6 characters', 'warning'); return false; }
+      if (pw !== pwc)                  { showToast('Passwords do not match', 'error'); return false; }
+      return true;
+    }
+
+    function validateStep1() {
+      const name  = document.getElementById('storeName').value.trim();
+      const addr  = document.getElementById('storeAddress').value.trim();
+      const phone = document.getElementById('storePhone').value.trim();
+      if (!name)  { showToast('Please enter pharmacy name', 'warning'); return false; }
+      if (!addr)  { showToast('Please enter address', 'warning'); return false; }
+      if (!phone) { showToast('Please enter phone number', 'warning'); return false; }
+      return true;
+    }
+
+    function updatePreview() {
+      document.getElementById('prevName').textContent  = document.getElementById('ownerName').value.trim();
+      document.getElementById('prevEmail').textContent = document.getElementById('ownerEmail').value.trim();
+      document.getElementById('prevStore').textContent = document.getElementById('storeName').value.trim();
+      document.getElementById('prevPhone').textContent = document.getElementById('storePhone').value.trim();
+      document.getElementById('prevAddr').textContent  = document.getElementById('storeAddress').value.trim();
+    }
+
+    function togglePwd(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+    }
+
+    function checkStrength(pw) {
+      const bar  = document.getElementById('pwBar');
+      const hint = document.getElementById('pwHint');
+      let score = 0;
+      if (pw.length >= 6)  score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+      const levels = [
+        { w:'0%',   c:'transparent',   t:'Enter a password' },
+        { w:'25%',  c:'var(--danger)', t:'Too weak' },
+        { w:'50%',  c:'var(--warning)',t:'Fair' },
+        { w:'75%',  c:'var(--accent)', t:'Good' },
+        { w:'100%', c:'var(--success)',t:'Strong 💪' },
+      ];
+      const lv = levels[Math.min(score, 4)];
+      bar.style.width = lv.w; bar.style.background = lv.c;
+      hint.textContent = lv.t; hint.style.color = lv.c;
+    }
+
+    async function autoDetectStore() {
+      const btn = document.getElementById('autoLocBtn');
+      setLoading(btn, true, 'Detecting...');
+      try {
+        const loc = await getUserLocation();
+        document.getElementById('storeLat').value = loc.lat.toFixed(6);
+        document.getElementById('storeLng').value = loc.lng.toFixed(6);
+        showToast('Location detected!', 'success');
+      } catch {
+        showToast('Could not detect location. Please enter manually.', 'warning');
+      }
+      setLoading(btn, false);
+      btn.textContent = '📍 Auto-Detect My Location';
+    }
+
+    async function handleRegister() {
+      const lat = parseFloat(document.getElementById('storeLat').value);
+      const lng = parseFloat(document.getElementById('storeLng').value);
+      const errEl = document.getElementById('regError');
+      errEl.classList.add('hidden');
+
+      if (isNaN(lat) || isNaN(lng)) {
+        showToast('Please set your store location', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      setLoading(btn, true, 'Creating your account...');
+
+      try {
+        // Step 1: Register owner account
+        const user = await API.register({
+          name:     document.getElementById('ownerName').value.trim(),
+          email:    document.getElementById('ownerEmail').value.trim(),
+          password: document.getElementById('ownerPw').value,
+          role:     'OWNER',
+        });
+
+        // Step 2: Register first store
+        await API.registerStore({
+          storeName: document.getElementById('storeName').value.trim(),
+          address:   document.getElementById('storeAddress').value.trim(),
+          phone:     document.getElementById('storePhone').value.trim(),
+          latitude:  lat,
+          longitude: lng,
+        });
+
+        showToast('Account & store created! Welcome aboard 🎉', 'success', 5000);
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(btn, false);
+        btn.textContent = '🚀 Create Account & Register Store';
+      }
+    }
+  </script>
+</body>
+</html>
